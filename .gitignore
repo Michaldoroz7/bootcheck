@@ -13,9 +13,7 @@
 
 # Maven
 target/
-.mvn/wrapper/
-! .mvn/wrapper/maven-wrapper.properties
-!**/.mvn/wrapper/maven-wrapper.properties
+.mvn/wrapper/maven-wrapper.jar
 
 # BlueJ / Greenfoot
 *.pkg
