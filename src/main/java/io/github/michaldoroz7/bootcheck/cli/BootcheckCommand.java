@@ -10,7 +10,7 @@ public class BootcheckCommand implements Runnable {
 
     }
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         int exitCode = new CommandLine(new BootcheckCommand()).execute(args);
         System.exit(exitCode);
     }
