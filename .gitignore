@@ -1,1 +1,43 @@
 .idea/
+
+# Compiled class files
+*.class
+
+# Package files
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.gz
+
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# BlueJ / Greenfoot
+*.pkg
+
+# IntelliJ
+*.iml
+*.ipr
+*.iws
+.dependency-cache/
+
+# Gradle
+.gradle/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Eclipse
+.classpath
+.factorypath
+.project
+.settings/
+bin/
