@@ -41,35 +41,18 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <!-- Plan zakłada Java 25 (LTS, GraalVM 25). Lokalnie dostępna jest 21;
-             podnieś do 25, gdy toolchain będzie dostępny na tej maszynie. -->
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.release>25</maven.compiler.release>
         <picocli.version>4.7.6</picocli.version>
         <picocli-codegen.version>4.7.6</picocli-codegen.version>
         <junit.jupiter.version>5.11.4</junit.jupiter.version>
         <assertj.version>3.26.3</assertj.version>
     </properties>
 
-    <dependencyManagement>
-        <dependencies>
-            <!-- BOM for picocli is not published; pin versions directly below. -->
-        </dependencies>
-    </dependencyManagement>
-
     <dependencies>
-        <!-- CLI: picocli + picocli-codegen (annotation processor generates
-             native-image config for GraalVM, used later in CI). -->
         <dependency>
             <groupId>info.picocli</groupId>
             <artifactId>picocli</artifactId>
             <version>${picocli.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>info.picocli</groupId>
-            <artifactId>picocli-codegen</artifactId>
-            <version>${picocli-codegen.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <!-- Tests: JUnit 5 + AssertJ. -->
@@ -94,8 +77,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <release>${maven.compiler.source}</release>
-                    <parameterNames>true</parameterNames>
+                    <!-- picocli-codegen generates native-image config for GraalVM (#3). -->
                     <annotationProcessorPaths>
                         <path>
                             <groupId>info.picocli</groupId>
@@ -121,12 +103,4 @@
             </resource>
         </resources>
     </build>
-
-    <!-- Allow running with java 21 locally even if a newer JDK is default. -->
-    <pluginRepositories>
-        <pluginRepository>
-            <id>central</id>
-            <url>https://repo.maven.apache.org/maven2</url>
-        </pluginRepository>
-    </pluginRepositories>
 </project>
