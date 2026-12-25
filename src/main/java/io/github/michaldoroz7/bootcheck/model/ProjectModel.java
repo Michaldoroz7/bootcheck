@@ -1,0 +1,26 @@
+package io.github.michaldoroz7.bootcheck.model;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Immutable view of the scanned project, as read from its {@code pom.xml}.
+ * Rules read this model instead of parsing build files themselves.
+ *
+ * @param root              directory containing the {@code pom.xml}
+ * @param springBootVersion detected Spring Boot version, empty when the
+ *                          project does not use Spring Boot or the version
+ *                          could not be determined from the pom alone
+ * @param dependencies      dependencies declared in the pom, in declaration
+ *                          order; transitive dependencies are not included
+ */
+public record ProjectModel(Path root, Optional<String> springBootVersion, List<DependencyCoordinate> dependencies) {
+
+    public ProjectModel {
+        Objects.requireNonNull(root, "root");
+        Objects.requireNonNull(springBootVersion, "springBootVersion");
+        dependencies = List.copyOf(Objects.requireNonNull(dependencies, "dependencies"));
+    }
+}
