@@ -73,6 +73,34 @@ class ProjectLoaderTest {
     }
 
     @Test
+    void loadsDockerfileNextToPom(@TempDir Path dir) throws Exception {
+        Files.copy(fixture("parent-boot3").resolve("pom.xml"), dir.resolve("pom.xml"));
+        Files.writeString(dir.resolve("Dockerfile"), """
+            FROM eclipse-temurin:21-jre
+            USER app
+            COPY target/app.jar /app.jar
+            ENTRYPOINT ["java", "-jar", "/app.jar"]
+            """);
+
+        ProjectModel project = ProjectLoader.load(dir).orElseThrow();
+
+        assertThat(project.springBootVersion()).contains("3.5.7");
+        assertThat(project.dockerfile()).isPresent();
+        assertThat(project.dockerfile().get().file()).isEqualTo(dir.resolve("Dockerfile"));
+        assertThat(project.dockerfile().get().finalStage()).isPresent();
+        assertThat(project.dockerfile().get().finalStage().get().baseImage()).isEqualTo("eclipse-temurin");
+        assertThat(project.dockerfile().get().finalStage().get().tag()).contains("21-jre");
+        assertThat(project.dockerfile().get().finalStage().get().lastUser()).isPresent();
+    }
+
+    @Test
+    void pomWithoutDockerfileHasEmptyDockerfile() throws Exception {
+        ProjectModel project = ProjectLoader.load(fixture("parent-boot3")).orElseThrow();
+
+        assertThat(project.dockerfile()).isEmpty();
+    }
+
+    @Test
     void dependenciesListIsImmutable() throws Exception {
         ProjectModel project = ProjectLoader.load(fixture("non-boot")).orElseThrow();
 
