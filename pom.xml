@@ -42,6 +42,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>25</maven.compiler.release>
+        <maven-model.version>3.9.11</maven-model.version>
         <picocli.version>4.7.6</picocli.version>
         <picocli-codegen.version>4.7.6</picocli-codegen.version>
         <junit.jupiter.version>5.11.4</junit.jupiter.version>
@@ -49,6 +50,12 @@
     </properties>
 
     <dependencies>
+        <!-- Reading the scanned project's pom.xml (#4). -->
+        <dependency>
+            <groupId>org.apache.maven</groupId>
+            <artifactId>maven-model</artifactId>
+            <version>${maven-model.version}</version>
+        </dependency>
         <dependency>
             <groupId>info.picocli</groupId>
             <artifactId>picocli</artifactId>
