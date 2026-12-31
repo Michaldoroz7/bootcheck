@@ -27,7 +27,9 @@ import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
  * {@code ${spring-boot.version}} are resolved against the pom's own
  * {@code <properties>} section. A {@code Dockerfile} (or
  * {@code Dockerfile.*}) in the project root is parsed into the model via
- * {@link DockerfileLoader}; its absence is not an error.
+ * {@link DockerfileLoader}, and {@code application*.yml} /
+ * {@code application*.properties} under {@code src/main/resources} via
+ * {@link ApplicationConfigLoader}; their absence is not an error.
  */
 public final class ProjectLoader {
 
@@ -49,7 +51,8 @@ public final class ProjectLoader {
      * @return the project model, or empty when no {@code pom.xml} exists at
      *         the path (not a Maven project)
      * @throws IOException when the pom exists but cannot be read or parsed,
-     *                     or a Dockerfile exists but cannot be read
+     *                     or a Dockerfile or configuration file exists but
+     *                     cannot be read or parsed
      */
     public static Optional<ProjectModel> load(Path path) throws IOException {
         Path pomFile = Files.isDirectory(path) ? path.resolve(POM_FILE_NAME) : path;
@@ -59,7 +62,11 @@ public final class ProjectLoader {
         Model model = readPom(pomFile);
         Path root = pomFile.toAbsolutePath().getParent();
         return Optional.of(new ProjectModel(
-                root, detectSpringBootVersion(model), declaredDependencies(model), DockerfileLoader.load(root)));
+                root,
+                detectSpringBootVersion(model),
+                declaredDependencies(model),
+                DockerfileLoader.load(root),
+                ApplicationConfigLoader.load(root)));
     }
 
     private static Model readPom(Path pomFile) throws IOException {
