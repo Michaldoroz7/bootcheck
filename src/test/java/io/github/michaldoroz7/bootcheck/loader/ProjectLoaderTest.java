@@ -101,6 +101,27 @@ class ProjectLoaderTest {
     }
 
     @Test
+    void loadsApplicationConfigFromResources(@TempDir Path dir) throws Exception {
+        Files.copy(fixture("parent-boot3").resolve("pom.xml"), dir.resolve("pom.xml"));
+        Path resources = Files.createDirectories(dir.resolve("src/main/resources"));
+        Files.writeString(resources.resolve("application.yml"), "server:\n  shutdown: graceful\n");
+        Files.writeString(resources.resolve("application-prod.yml"), "server:\n  shutdown: immediate\n");
+
+        ProjectModel project = ProjectLoader.load(dir).orElseThrow();
+
+        assertThat(project.config().values("server.shutdown"))
+                .containsExactly("graceful", "immediate");
+        assertThat(project.config().profiles()).containsExactly("prod");
+    }
+
+    @Test
+    void pomWithoutApplicationFilesHasEmptyConfig() throws Exception {
+        ProjectModel project = ProjectLoader.load(fixture("parent-boot3")).orElseThrow();
+
+        assertThat(project.config().isEmpty()).isTrue();
+    }
+
+    @Test
     void dependenciesListIsImmutable() throws Exception {
         ProjectModel project = ProjectLoader.load(fixture("non-boot")).orElseThrow();
 
